@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCalc AI</title>
+<style>
+:root{--bg1:#0b1120;--bg2:#0f172a;--bg3:#1e293b;--glass:rgba(255,255,255,0.06);--glass-hover:rgba(255,255,255,0.12);--text:#f8fafc;--muted:#94a3b8;--accent:#3b82f6;--accent2:#10b981;--danger:#ef4444;--warn:#f59e0b;--purple:#a855f7;--screen:#020617;--shadow:0 25px 60px rgba(0,0,0,0.5);--radius:24px;--transition:0.3s ease}
+[data-theme="light"]{--bg1:#e2e8f0;--bg2:#cbd5e1;--bg3:#f8fafc;--glass:rgba(255,255,255,0.55);--text:#0f172a;--muted:#475569;--accent:#2563eb;--screen:#ffffff;--shadow:0 20px 50px rgba(0,0,0,0.1)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));min-height:100vh;padding:20px;color:var(--text);transition:var(--transition);overflow-x:hidden}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;max-width:1400px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-size:30px;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-controls{display:flex;gap:10px;align-items:center}
+.header-controls button{background:var(--glass);border:1px solid rgba(255,255,255,0.08);color:var(--text);padding:8px 16px;border-radius:12px;cursor:pointer;font-size:13px;font-weight:700;transition:var(--transition)}
+.header-controls button:hover{background:var(--glass-hover);transform:translateY(-2px)}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:13px}
+.container{position:relative;z-index:1;max-width:1400px;margin:auto;display:grid;grid-template-columns:460px 1fr;gap:20px}
+.card{background:var(--glass);backdrop-filter:blur(20px);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.05);transition:var(--transition)}
+.title{font-size:20px;font-weight:900;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.screen{background:var(--screen);padding:18px;border-radius:18px;margin-bottom:14px;transition:var(--transition)}
+.small{font-size:13px;color:var(--muted);text-align:right;min-height:18px;word-break:break-all}
+.display{width:100%;background:none;border:none;outline:none;color:var(--text);font-size:38px;text-align:right;font-weight:800;margin-top:6px}
+.mode-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--muted)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+button{height:52px;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;transition:var(--transition);position:relative}
+button:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 25px rgba(0,0,0,0.2)}
+button:active{transform:translateY(0) scale(0.97)}
+.num{background:var(--bg3);color:var(--text)}
+.fn{background:#334155;color:#fff}
+.op{background:var(--accent);color:#fff}
+.eq{background:var(--accent2);color:#fff;grid-column:span 2}
+.red{background:var(--danger);color:#fff}
+.mem{background:var(--warn);color:#fff;font-size:13px}
+.purple{background:var(--purple);color:#fff}
+.shift-active{box-shadow:inset 0 0 0 3px var(--warn)}
+.right{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}
+.box{background:var(--screen);border-radius:20px;padding:16px;transition:var(--transition)}
+.box h3{margin-bottom:10px;color:#60a5fa;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.chat{height:360px;overflow:auto;background:rgba(0,0,0,0.15);padding:12px;border-radius:14px;margin-bottom:10px}
+.msg{padding:10px 14px;border-radius:14px;margin-top:10px;font-size:14px;line-height:1.5;max-width:94%;word-wrap:break-word;animation:popIn 0.35s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.user{background:var(--accent);margin-left:auto}
+.ai{background:#0f766e;margin-right:auto}
+.ai-step{background:#064e3b;margin-right:auto;font-size:13px;color:#a7f3d0}
+.suggestion-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:var(--muted);padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:var(--transition)}
+.chip:hover{background:rgba(255,255,255,0.12);color:var(--text)}
+input,select,textarea{width:100%;padding:11px;border:none;border-radius:12px;background:var(--bg3);color:var(--text);margin-top:6px;font-size:13px;outline:none}
+input:focus,select:focus{box-shadow:0 0 0 2px var(--accent)}
+canvas{width:100%;height:200px;background:#fff;border-radius:14px;margin-top:10px;display:block}
+.graph-controls{display:flex;gap:8px;margin-top:8px}
+.graph-controls button{flex:1;height:34px;font-size:12px;border-radius:10px}
+#history{margin-top:14px;max-height:200px;overflow:auto}
+#history h3{color:var(--accent2);font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.history-item{background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;margin-top:6px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;transition:var(--transition)}
+.history-item:hover{background:rgba(255,255,255,0.08)}
+.tool-section{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.05)}
+.tool-section h4{font-size:13px;color:var(--purple);margin-bottom:8px}
+.tool-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool-result{background:rgba(255,255,255,0.04);padding:10px;border-radius:10px;margin-top:8px;font-size:12px;min-height:34px;color:var(--muted);white-space:pre-wrap}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);z-index:100;display:none;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg3);border-radius:20px;padding:24px;max-width:540px;width:100%;max-height:80vh;overflow:auto;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.06)}
+.modal h2{margin-bottom:12px;font-size:18px}
+.modal kbd{background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:6px;font-family:monospace;font-size:12px}
+.shortcut-list{display:grid;gap:6px}
+.shortcut-list div{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg3);color:var(--text);padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);border-left:4px solid var(--accent2);font-size:13px;animation:slideIn 0.3s ease;max-width:320px}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:10px}
+@media(max-width:1000px){.container{grid-template-columns:1fr}.right{grid-template-columns:1fr}}
+@media(max-width:520px){.keys{grid-template-columns:repeat(4,1fr)}button{height:48px;font-size:14px}.display{font-size:30px}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<header>
+<h1>SmartCalc AI</h1>
+<div class="header-controls">
+<span id="clock">--:--:--</span>
+<button onclick="toggleTheme()">🌓</button>
+<button onclick="toggleSound()" id="btnSound">🔊</button>
+<button onclick="openModal()">⌨️</button>
+</div>
+</header>
+<div class="container">
+<!-- KALKULATOR -->
+<div class="card">
+<div class="title"><span>Kalkulator</span><span id="memInd" style="font-size:12px;color:var(--muted)">M:0</span></div>
+<div class="screen"><div class="small" id="mini"></div><input class="display" id="display" readonly></div>
+<div class="mode-bar"><span id="angleMode">DEG</span><span id="shiftInd" style="opacity:.4">SHIFT</span><span id="ansVal" style="opacity:.4">Ans:-</span></div>
+<div class="keys">
+<button class="red" onclick="clr()">AC</button><button class="fn" onclick="delKey()">⌫</button>
+<button class="fn" onclick="toggleShift()" id="btnShift">Shift</button>
+<button class="fn" onclick="append('(')">(</button><button class="fn" onclick="append(')')">)</button>
+<button class="mem" onclick="memClear()">MC</button><button class="mem" onclick="memRecall()">MR</button>
+<button class="mem" onclick="memAdd()">M+</button><button class="mem" onclick="memSub()">M−</button>
+<button class="op" onclick="append('/')">÷</button>
+<button class="fn" onclick="doSin()">sin</button><button class="fn" onclick="doCos()">cos</button>
+<button class="fn" onclick="doTan()">tan</button><button class="fn" onclick="doSqrt()">√</button>
+<button class="op" onclick="append('*')">×</button>
+<button class="num" onclick="append('7')">7</button><button class="num" onclick="append('8')">8</button>
+<button class="num" onclick="append('9')">9</button><button class="fn" onclick="doPow()">x²</button>
+<button class="op" onclick="append('-')">−</button>
+<button class="num" onclick="append('4')">4</button><button class="num" onclick="append('5')">5</button>
+<button class="num" onclick="append('6')">6</button><button class="fn" onclick="factBtn()">n!</button>
+<button class="op" onclick="append('+')">+</button>
+<button class="num" onclick="append('1')">1</button><button class="num" onclick="append('2')">2</button>
+<button class="num" onclick="append('3')">3</button><button class="fn" onclick="insertPi()">π</button>
+<button class="fn" onclick="toggleAngle()" id="btnAngle">DEG</button>
+<button class="num" onclick="append('0')">0</button><button class="num" onclick="append('.')">.</button>
+<button class="fn" onclick="doInverse()">1/x</button><button class="eq" onclick="calc()">=</button>
+</div>
+<div class="tool-section"><h4>Scientific Extra</h4>
+<div class="tool-row">
+<button class="fn" onclick="doLog()">log</button><button class="fn" onclick="doLn()">ln</button>
+<button class="fn" onclick="doExp()">eˣ</button><button class="fn" onclick="doAbs()">|x|</button>
+</div>
+<div class="tool-row" style="margin-top:8px">
+<button class="fn" onclick="doFloor()">floor</button><button class="fn" onclick="doCeil()">ceil</button>
+<button class="fn" onclick="doRound()">round</button><button class="fn" onclick="doRand()">rand</button>
+</div>
+</div>
+</div>
+<!-- PANEL KANAN -->
+<div class="right">
+<!-- CHAT -->
+<div class="card box">
+<h3><span>🤖 SmartCalc AI Chat+</span><button class="fn" style="height:26px;font-size:11px;padding:0 10px" onclick="clearChat()">Clear</button></h3>
+<div class="suggestion-chips" id="chips">
+<span class="chip" onclick="fillChat('luas lingkaran 7')">luas lingkaran</span>
+<span class="chip" onclick="fillChat('volume tabung 5 10')">volume tabung</span>
+<span class="chip" onclick="fillChat('turunan x^2 + 3x + 5')">turunan</span>
+<span class="chip" onclick="fillChat('integral 2x + 3 dari 0 sampai 5')">integral</span>
+<span class="chip" onclick="fillChat('matriks determinan 1 2 3 4')">determinan</span>
+<span class="chip" onclick="fillChat('kombinasi 5 2')">kombinasi</span>
+<span class="chip" onclick="fillChat('pythagoras 3 4')">pythagoras</span>
+<span class="chip" onclick="fillChat('persamaan kuadrat 1 -5 6')">kuadrat</span>
+</div>
+<div class="chat" id="chatBox"><div class="msg ai">Halo 👋 Saya SmartCalc AI. Saya bisa menjawab soal matematika dengan penjelasan langkah demi langkah!</div></div>
+<input id="chatInput" placeholder="Contoh: luas lingkaran 7, turunan x^2+3x" onkeydown="if(event.key==='Enter')sendChat()">
+<button class="op" style="width:100%;margin-top:10px;height:44px" onclick="sendChat()">Kirim</button>
+</div>
+<!-- TOOLS -->
+<div class="card box">
+<h3>🛠️ Smart Tools+</h3>
+<select id="convType" onchange="updateConvOptions()">
+<option value="">Konversi Cepat</option><option value="len">Panjang</option><option value="mass">Massa</option>
+<option value="temp">Suhu</option><option value="time">Waktu</option><option value="area">Luas</option>
+<option value="vol">Volume</option><option value="speed">Kecepatan</option>
+</select>
+<div class="tool-row" style="margin-top:8px"><input type="number" id="convIn" placeholder="Nilai" oninput="runConvert()"><select id="convFrom" onchange="runConvert()"></select><select id="convTo" onchange="runConvert()"></select></div>
+<div class="tool-result" id="convOut">Hasil konversi</div>
+<div class="tool-section"><h4>Konversi Basis</h4>
+<input id="baseIn" placeholder="Masukkan angka" oninput="runBaseConvert()">
+<div class="tool-row"><select id="baseFrom" onchange="runBaseConvert()"><option value="10">Desimal</option><option value="2">Biner</option><option value="8">Oktal</option><option value="16">Heksadesimal</option></select><select id="baseTo" onchange="runBaseConvert()"><option value="2">Biner</option><option value="10">Desimal</option><option value="16">Heksadesimal</option></select></div>
+<div class="tool-result" id="baseOut">Hasil basis</div>
+</div>
+<div class="tool-section"><h4>Persamaan Kuadrat</h4>
+<div class="tool-row"><input type="number" id="qa" placeholder="a" oninput="solveQuad()"><input type="number" id="qb" placeholder="b" oninput="solveQuad()"><input type="number" id="qc" placeholder="c" oninput="solveQuad()"></div>
+<div class="tool-result" id="quadOut">Masukkan a,b,c</div>
+</div>
+<div class="tool-section"><h4>SPLDV</h4>
+<div style="font-size:11px;color:var(--muted);margin-bottom:4px">a₁x+b₁y=c₁ | a₂x+b₂y=c₂</div>
+<div class="tool-row"><input type="number" id="s1a" placeholder="a1" oninput="solveSPLDV()"><input type="number" id="s1b" placeholder="b1" oninput="solveSPLDV()"><input type="number" id="s1c" placeholder="c1" oninput="solveSPLDV()"></div>
+<div class="tool-row" style="margin-top:6px"><input type="number" id="s2a" placeholder="a2" oninput="solveSPLDV()"><input type="number" id="s2b" placeholder="b2" oninput="solveSPLDV()"><input type="number" id="s2c" placeholder="c2" oninput="solveSPLDV()"></div>
+<div class="tool-result" id="spldvOut">Masukkan koefisien</div>
+</div>
+<div class="tool-section"><h4>Statistik (koma)</h4><input id="statIn" placeholder="1,2,3,4,5" oninput="runStats()"><div class="tool-result" id="statOut">Statistik</div></div>
+<div class="tool-section"><h4>Penyederhana Pecahan</h4><div class="tool-row"><input type="number" id="fracNum" placeholder="Pembilang" oninput="simplifyFrac()"><input type="number" id="fracDen" placeholder="Penyebut" oninput="simplifyFrac()"></div><div class="tool-result" id="fracOut">Pecahan</div></div>
+<div class="tool-section"><h4>Grafik Fungsi</h4><input id="graphInput" placeholder="Contoh: Math.sin(x), x*x"><div class="graph-controls"><button class="op" onclick="drawGraph()">Gambar</button><button class="fn" onclick="clearGraph()">Hapus</button><button class="fn" onclick="exportGraph()">Simpan</button></div><canvas id="graph" width="500" height="200"></canvas></div>
+<div class="tool-section"><h4>FPB & KPK</h4><div class="tool-row"><input type="number" id="gcdA" placeholder="a" oninput="runGCD()"><input type="number" id="gcdB" placeholder="b" oninput="runGCD()"></div><div class="tool-result" id="gcdOut">FPB & KPK</div></div>
+<div class="tool-section"><h4>Matriks 2×2 Determinan</h4><div class="tool-row"><input type="number" id="m11" placeholder="a11" oninput="detMat()"><input type="number" id="m12" placeholder="a12" oninput="detMat()"></div><div class="tool-row" style="margin-top:6px"><input type="number" id="m21" placeholder="a21" oninput="detMat()"><input type="number" id="m22" placeholder="a22" oninput="detMat()"></div><div class="tool-result" id="detOut">Determinan</div></div>
+<div id="history"><h3>Riwayat <button class="fn" style="height:22px;font-size:10px;padding:0 8px" onclick="clearHistory()">Hapus</button></h3><div id="historyList"></div></div>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+<div class="modal" onclick="event.stopPropagation()">
+<h2>⌨️ Shortcut Keyboard</h2>
+<div class="shortcut-list">
+<div><span>Angka & operator</span><span><kbd>0-9</kbd><kbd>+</kbd><kbd>-</kbd><kbd>*</kbd><kbd>/</kbd><kbd>.</kbd><kbd>(</kbd><kbd>)</kbd></span></div>
+<div><span>Hitung</span><span><kbd>Enter</kbd></span></div>
+<div><span>Hapus</span><span><kbd>Backspace</kbd></span></div>
+<div><span>Clear</span><span><kbd>Esc</kbd></span></div>
+<div><span>Shift</span><span><kbd>S</kbd></span></div>
+<div><span>DEG/RAD</span><span><kbd>R</kbd></span></div>
+<div><span>Akar</span><span><kbd>@</kbd></span></div>
+<div><span>Pangkat</span><span><kbd>^</kbd></span></div>
+<div><span>Chat</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div>
+</div>
+<button class="op" style="width:100%;margin-top:16px;height:42px" onclick="closeModal()">Tutup</button>
+</div>
+</div>
+<div class="toast-container" id="toastBox"></div>
+<script>
+/* ====== STATE ====== */
+const d=document.getElementById("display"),mini=document.getElementById("mini"),histEl=document.getElementById("historyList");
+let memory=0,angleDeg=true,shiftMode=false,lastAns=0,soundOn=true;
+let theme=localStorage.getItem("math_theme")||"dark";
+let chatContext=[];
+/* ====== THEME & CLOCK ====== */
+function applyTheme(){document.documentElement.setAttribute("data-theme",theme);localStorage.setItem("math_theme",theme)}
+applyTheme();
+function toggleTheme(){theme=theme==="dark"?"light":"dark";applyTheme();toast("Tema: "+(theme==="dark"?"Gelap":"Terang"))}
+function updateClock(){document.getElementById("clock").innerText=new Date().toLocaleTimeString("id-ID",{hour12:false})}
+setInterval(updateClock,1000);updateClock();
+/* ====== SOUND ====== */
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+function playTone(freq=440,dur=0.06,type="sine"){if(!soundOn)return;try{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(0.08,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+dur);}catch(e){}}
+function toggleSound(){soundOn=!soundOn;document.getElementById("btnSound").innerText=soundOn?"🔊":"🔇";toast("Suara "+(soundOn?"aktif":"nonaktif"))}
+/* ====== TOAST ====== */
+function toast(msg){const box=document.getElementById("toastBox"),t=document.createElement("div");t.className="toast";t.innerText=msg;box.appendChild(t);setTimeout(()=>t.remove(),2600)}
+/* ====== PARTICLES ====== */
+(function initParticles(){const c=document.getElementById("particles"),ctx=c.getContext("2d");let w,h,pts=[];function resize(){w=c.width=innerWidth;h=c.height=innerHeight}resize();window.addEventListener("resize",resize);for(let i=0;i<60;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2+1});function draw(){ctx.clearRect(0,0,w,h);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=theme==="dark"?"rgba(255,255,255,0.12)":"rgba(0,0,0,0.06)";ctx.fill()});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=theme==="dark"?`rgba(255,255,255,${0.06*(1-dist/120)})`:`rgba(0,0,0,${0.04*(1-dist/120)})`;ctx.stroke()}}requestAnimationFrame(draw)}draw()})();
+/* ====== CALC ====== */
+function append(v){d.value+=v;mini.innerText=d.value;playTone(520,.04)}
+function clr(){d.value="";mini.innerText="";playTone(350,.08)}
+function delKey(){d.value=d.value.slice(0,-1);mini.innerText=d.value;playTone(480,.04)}
+function calc(){try{let ex=d.value;if(!ex)return;let r=eval(ex);if(!isFinite(r))throw new Error("Infinity");saveHistory(ex+" = "+r);mini.innerText=ex;d.value=r;lastAns=r;document.getElementById("ansVal").innerText="Ans:"+(r.toString().length>10?r.toExponential(4):r);playTone(880,.1)}catch{d.value="Error";playTone(220,.15,"sawtooth");setTimeout(()=>{if(d.value==="Error")d.value=""},1200)}}
+function doSqrt(){try{let v=eval(d.value||0);d.value=Math.sqrt(v);mini.innerText="√("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doPow(){try{let v=eval(d.value||0);d.value=v*v;mini.innerText=v+"²";playTone(600,.05)}catch{d.value="Error"}}
+function doInverse(){try{let v=eval(d.value||0);d.value=1/v;mini.innerText="1/("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function insertPi(){d.value+=Math.PI.toFixed(8);mini.innerText=d.value;playTone(520,.04)}
+function factBtn(){try{let n=parseInt(eval(d.value||0));if(n<0){d.value="Error";return}let f=1;for(let i=1;i<=n;i++)f*=i;d.value=f;mini.innerText=n+"!";playTone(600,.05)}catch{d.value="Error"}}
+function doSin(){try{let v=eval(d.value||0);d.value=Math.sin(angleDeg?v*Math.PI/180:v).toFixed(6);mini.innerText="sin("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doCos(){try{let v=eval(d.value||0);d.value=Math.cos(angleDeg?v*Math.PI/180:v).toFixed(6);mini.innerText="cos("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doTan(){try{let v=eval(d.value||0);d.value=Math.tan(angleDeg?v*Math.PI/180:v).toFixed(6);mini.innerText="tan("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doLog(){try{let v=eval(d.value||0);d.value=Math.log10(v).toFixed(6);mini.innerText="log("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doLn(){try{let v=eval(d.value||0);d.value=Math.log(v).toFixed(6);mini.innerText="ln("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doExp(){try{let v=eval(d.value||0);d.value=Math.exp(v).toFixed(6);mini.innerText="e^("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doAbs(){try{let v=eval(d.value||0);d.value=Math.abs(v);mini.innerText="|"+v+"|";playTone(600,.05)}catch{d.value="Error"}}
+function doFloor(){try{let v=eval(d.value||0);d.value=Math.floor(v);mini.innerText="floor("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doCeil(){try{let v=eval(d.value||0);d.value=Math.ceil(v);mini.innerText="ceil("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doRound(){try{let v=eval(d.value||0);d.value=Math.round(v);mini.innerText="round("+v+")";playTone(600,.05)}catch{d.value="Error"}}
+function doRand(){d.value=Math.random().toFixed(6);mini.innerText="random";playTone(600,.05)}
+function toggleAngle(){angleDeg=!angleDeg;const t=angleDeg?"DEG":"RAD";document.getElementById("btnAngle").innerText=t;document.getElementById("angleMode").innerText=t;toast("Mode: "+t)}
+function toggleShift(){shiftMode=!shiftMode;const btn=document.getElementById("btnShift"),ind=document.getElementById("shiftInd");if(shiftMode){btn.classList.add("shift-active");ind.style.opacity="1"}else{btn.classList.remove("shift-active");ind.style.opacity="0.4"}playTone(700,.05)}
+/* ====== MEMORY ====== */
+function memClear(){memory=0;updateMem();toast("Memory cleared");playTone(500,.05)}
+function memRecall(){d.value+=memory;mini.innerText=d.value;updateMem();playTone(520,.04)}
+function memAdd(){try{memory+=eval(d.value||0);updateMem();toast("M+ "+memory);playTone(520,.04)}catch{}}
+function memSub(){try{memory-=eval(d.value||0);updateMem();toast("M- "+memory);playTone(520,.04)}catch{}}
+function updateMem(){document.getElementById("memInd").innerText="M:"+memory}
+/* ====== HISTORY ====== */
+function saveHistory(text){let h=JSON.parse(localStorage.getItem("math_history")||"[]");h.unshift({t:text,d:new Date().toISOString()});if(h.length>50)h=h.slice(0,50);localStorage.setItem("math_history",JSON.stringify(h));renderHistory()}
+function renderHistory(){let h=JSON.parse(localStorage.getItem("math_history")||"[]");histEl.innerHTML=h.map((item,i)=>{const timeStr=new Date(item.d).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});return`<div class="history-item" onclick="loadHistory(${i})"><span>${escapeHtml(item.t)}</span><time>${timeStr}</time></div>`}).join("")}
+function loadHistory(i){let h=JSON.parse(localStorage.getItem("math_history")||"[]");if(!h[i])return;let eq=h[i].t.split(" = ")[0];d.value=eq;mini.innerText=eq;playTone(520,.04)}
+function clearHistory(){localStorage.removeItem("math_history");renderHistory();toast("Riwayat dihapus")}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'<','>':'>','"':'"','\'':'&#39;'}[m]))}
+renderHistory();
+
+/* ====== UNIT CONVERTER ====== */
+const convData={
+  len:{units:{m:1,km:1000,cm:0.01,mm:0.001,ft:0.3048,in:0.0254,yd:0.9144,mi:1609.34},names:{m:"Meter",km:"Kilometer",cm:"Centimeter",mm:"Milimeter",ft:"Kaki",in:"Inci",yd:"Yard",mi:"Mil"}},
+  mass:{units:{kg:1,g:0.001,mg:0.000001,t:1000,lb:0.453592,oz:0.0283495},names:{kg:"Kilogram",g:"Gram",mg:"Miligram",t:"Ton",lb:"Pon",oz:"Ons"}},
+  temp:{units:{},names:{c:"Celsius",f:"Fahrenheit",k:"Kelvin"}},
+  time:{units:{s:1,m:60,h:3600,d:86400,w:604800,mo:2592000,y:31536000},names:{s:"Detik",m:"Menit",h:"Jam",d:"Hari",w:"Minggu",mo:"Bulan",y:"Tahun"}},
+  area:{units:{m2:1,km2:1000000,cm2:0.0001,ha:10000,ft2:0.092903,ac:4046.86},names:{m2:"m²",km2:"km²",cm2:"cm²",ha:"Hektar",ft2:"ft²",ac:"Acre"}},
+  vol:{units:{l:1,ml:0.001,m3:1000,gal:3.78541,cup:0.236588},names:{l:"Liter",ml:"Mililiter",m3:"m³",gal:"Galon",cup:"Cangkir"}},
+  speed:{units:{ms:1,kph:0.277778,mph:0.44704,kn:0.514444},names:{ms:"m/s",kph:"km/jam",mph:"mil/jam",kn:"Knot"}}
+};
+function updateConvOptions(){const type=document.getElementById("convType").value,fromSel=document.getElementById("convFrom"),toSel=document.getElementById("convTo");fromSel.innerHTML="";toSel.innerHTML="";if(!type)return;const data=convData[type];for(const k in data.names){fromSel.add(new Option(data.names[k],k));toSel.add(new Option(data.names[k],k))}if(toSel.options[1])toSel.selectedIndex=1}
+function runConvert(){const type=document.getElementById("convType").value,v=parseFloat(document.getElementById("convIn").value),from=document.getElementById("convFrom").value,to=document.getElementById("convTo").value,out=document.getElementById("convOut");if(isNaN(v)||!type){out.innerText="Hasil konversi";return}let result;if(type==="temp"){let c;if(from==="c")c=v;else if(from==="f")c=(v-32)*5/9;else if(from==="k")c=v-273.15;if(to==="c")result=c;else if(to==="f")result=(c*9/5)+32;else if(to==="k")result=c+273.15}else{const base=v*convData[type].units[from];result=base/convData[type].units[to]}out.innerText=`${v} ${convData[type].names[from]} = ${result.toLocaleString("id-ID",{maximumFractionDigits:6})} ${convData[type].names[to]}`}
+/* ====== BASE CONVERTER ====== */
+function runBaseConvert(){const val=document.getElementById("baseIn").value.trim(),from=parseInt(document.getElementById("baseFrom").value),to=parseInt(document.getElementById("baseTo").value),out=document.getElementById("baseOut");if(!val){out.innerText="Hasil basis";return}try{const dec=parseInt(val,from);if(isNaN(dec))throw new Error("Invalid");const res=dec.toString(to).toUpperCase();out.innerText=`${val} (basis ${from}) = ${res} (basis ${to})`}catch{out.innerText="Input tidak valid"}}
+/* ====== QUADRATIC ====== */
+function solveQuad(){const a=parseFloat(document.getElementById("qa").value),b=parseFloat(document.getElementById("qb").value),c=parseFloat(document.getElementById("qc").value),out=document.getElementById("quadOut");if([a,b,c].some(isNaN)){out.innerText="Masukkan a,b,c";return}if(a===0){out.innerText="Bukan kuadrat (a=0)";return}const disc=b*b-4*a*c;if(disc<0){const real=(-b/(2*a)).toFixed(4),imag=(Math.sqrt(-disc)/(2*a)).toFixed(4);out.innerText=`x₁=${real}+${imag}i, x₂=${real}-${imag}i`}else if(disc===0){const x=(-b/(2*a)).toFixed(4);out.innerText=`x=${x} (kembar)`}else{const x1=((-b+Math.sqrt(disc))/(2*a)).toFixed(4),x2=((-b-Math.sqrt(disc))/(2*a)).toFixed(4);out.innerText=`x₁=${x1}, x₂=${x2}`}}
+/* ====== SPLDV ====== */
+function solveSPLDV(){const a1=parseFloat(document.getElementById("s1a").value),b1=parseFloat(document.getElementById("s1b").value),c1=parseFloat(document.getElementById("s1c").value),a2=parseFloat(document.getElementById("s2a").value),b2=parseFloat(document.getElementById("s2b").value),c2=parseFloat(document.getElementById("s2c").value),out=document.getElementById("spldvOut");if([a1,b1,c1,a2,b2,c2].some(isNaN)){out.innerText="Masukkan koefisien";return}const det=a1*b2-a2*b1;if(det===0){out.innerText="Tidak ada solusi unik";return}const x=(c1*b2-c2*b1)/det,y=(a1*c2-a2*c1)/det;out.innerText=`x=${x.toFixed(4)}, y=${y.toFixed(4)}`}
+/* ====== STATS ====== */
+function runStats(){const raw=document.getElementById("statIn").value,out=document.getElementById("statOut");const nums=raw.split(",").map(s=>parseFloat(s.trim())).filter(n=>!isNaN(n));if(nums.length===0){out.innerText="Statistik";return}const sum=nums.reduce((a,b)=>a+b,0),mean=sum/nums.length,sorted=[...nums].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2),median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;const freq={};let maxf=0,modes=[];nums.forEach(n=>{freq[n]=(freq[n]||0)+1;if(freq[n]>maxf)maxf=freq[n]});for(const k in freq)if(freq[k]===maxf&&maxf>1)modes.push(k);const modeStr=modes.length?modes.join(", "):"Tidak ada";const range=sorted[sorted.length-1]-sorted[0];const variance=nums.reduce((a,b)=>a+Math.pow(b-mean,2),0)/nums.length;out.innerText=`Mean=${mean.toFixed(3)} | Median=${median.toFixed(3)} | Modus=${modeStr} | Range=${range.toFixed(3)} | σ=${Math.sqrt(variance).toFixed(3)}`}
+/* ====== FRACTION ====== */
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function simplifyFrac(){let num=parseInt(document.getElementById("fracNum").value),den=parseInt(document.getElementById("fracDen").value),out=document.getElementById("fracOut");if(isNaN(num)||isNaN(den)||den===0){out.innerText="Pecahan";return}const g=gcd(Math.abs(num),Math.abs(den));const sn=num/g,sd=den/g;const sign=sd<0?"-":"";out.innerText=`${num}/${den} = ${sign}${Math.abs(sn)}/${Math.abs(sd)}`}
+function runGCD(){const a=parseInt(document.getElementById("gcdA").value),b=parseInt(document.getElementById("gcdB").value),out=document.getElementById("gcdOut");if(isNaN(a)||isNaN(b)){out.innerText="FPB & KPK";return}const g=gcd(Math.abs(a),Math.abs(b));out.innerText=`FPB(${a},${b})=${g} | KPK(${a},${b})=${Math.abs(a*b)/g}`}
+/* ====== MATRIX ====== */
+function detMat(){const a11=parseFloat(document.getElementById("m11").value),a12=parseFloat(document.getElementById("m12").value),a21=parseFloat(document.getElementById("m21").value),a22=parseFloat(document.getElementById("m22").value),out=document.getElementById("detOut");if([a11,a12,a21,a22].some(isNaN)){out.innerText="Determinan";return}const det=a11*a22-a12*a21;out.innerText=`det(A) = (${a11}×${a22}) - (${a12}×${a21}) = ${det}`}
+/* ====== GRAPH ====== */
+let graphScale=25;
+function drawGraph(){const exp=document.getElementById("graphInput").value.trim(),c=document.getElementById("graph"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1;const step=25;for(let x=w/2%step;x<w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=h/2%step;y<h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle="#374151";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();if(!exp)return;const colors=["#2563eb","#ef4444","#10b981","#f59e0b","#a855f7"];const expressions=exp.split(",").map(s=>s.trim()).filter(Boolean);expressions.forEach((ex,idx)=>{ctx.beginPath();ctx.strokeStyle=colors[idx%colors.length];ctx.lineWidth=2.5;let first=true;for(let px=0;px<w;px++){const x=(px-w/2)/graphScale;let y;try{y=eval(ex)}catch{continue}if(!isFinite(y)){first=true;continue}const py=h/2-y*graphScale;if(first){ctx.moveTo(px,py);first=false}else{ctx.lineTo(px,py)}}ctx.stroke()})}
+function clearGraph(){document.getElementById("graphInput").value="";const c=document.getElementById("graph"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);toast("Grafik dihapus")}
+function exportGraph(){const c=document.getElementById("graph"),link=document.createElement("a");link.download="grafik-math-ai.png";link.href=c.toDataURL("image/png");link.click();toast("Grafik disimpan")}
+/* ====== MODAL ====== */
+function openModal(){document.getElementById("modalOverlay").classList.add("active")}
+function closeModal(e){if(!e||e.target.id==="modalOverlay"||e.target.tagName==="BUTTON")document.getElementById("modalOverlay").classList.remove("active")}
+/* ====== KEYBOARD ====== */
+document.addEventListener("keydown",e=>{const active=document.activeElement;if(active&&(active.tagName==="INPUT"||active.tagName==="TEXTAREA")&&active.id!=="display"){if(e.key==="Enter"&&e.ctrlKey){e.preventDefault();sendChat()}return}if("0123456789+-*/.%()".includes(e.key))append(e.key);if(e.key==="Enter"){e.preventDefault();calc()}if(e.key==="Backspace")delKey();if(e.key==="Escape")clr();if(e.key.toLowerCase()==="s"){e.preventDefault();toggleShift()}if(e.key.toLowerCase()==="r"){e.preventDefault();toggleAngle()}if(e.key==="@"){e.preventDefault();doSqrt()}if(e.key==="^"){e.preventDefault();doPow()}});
+
+/* ====== MATH AI CHAT ULTRA ====== */
+function fillChat(text){document.getElementById("chatInput").value=text;sendChat()}
+function clearChat(){document.getElementById("chatBox").innerHTML=`<div class="msg ai">Halo 👋 Saya SmartCalc AI. Tanyakan matematika dengan penjelasan lengkap!</div>`;chatContext=[]}
+function addMsg(cls,html){const chat=document.getElementById("chatBox");chat.innerHTML+=`<div class="msg ${cls}">${html}</div>`;chat.scrollTop=chat.scrollHeight}
+function typeReply(reply,cls="ai"){const chat=document.getElementById("chatBox");const msgDiv=document.createElement("div");msgDiv.className="msg "+cls;chat.appendChild(msgDiv);let i=0;const interval=setInterval(()=>{msgDiv.innerText=reply.slice(0,i);i++;chat.scrollTop=chat.scrollHeight;if(i>reply.length)clearInterval(interval)},10)}
+function parseNums(q){const m=q.match(/-?\d+(\.\d+)?/g);return m?m.map(Number):[]}
+function n(q,i=0){const a=parseNums(q);return a[i]||0}
+function fact(x){x=parseInt(x);let f=1;for(let i=1;i<=x;i++)f*=i;return f}
+function isPrime(x){if(x<2)return false;for(let i=2;i<=Math.sqrt(x);i++)if(x%i===0)return false;return true}
+function sendChat(){
+const input=document.getElementById("chatInput");const chat=document.getElementById("chatBox");
+const text=input.value.trim();if(!text)return;addMsg("user",escapeHtml(text));input.value="";playTone(600,0.04);
+const q=text.toLowerCase();chatContext.push({role:"user",text:q});let reply="";let steps=[];
+try{
+if(["hai","halo","hi","hey","hello"].includes(q)){reply="Halo 👋 Saya SmartCalc AI!\nSaya bisa membantu:\n• Aljabar, Kalkulus, Statistik\n• Geometri & Trigonometri\n• Matriks & Vektor\n• Konversi & Perhitungan cepat\n\nCoba tanyakan dengan angka, contoh: 'luas lingkaran 7' atau 'turunan x^2+3x'"}
+else if(/[0-9]/.test(q)&&(/[\+\-\*\/x\^]/.test(q)||q.includes("tambah")||q.includes("kurang")||q.includes("kali")||q.includes("bagi"))){
+  let exp=q.replace(/x/g,"*").replace(/kali/g,"*").replace(/bagi/g,"/").replace(/tambah/g,"+").replace(/kurang/g,"-").replace(/\^/g,"**");
+  const result=eval(exp);reply=`📐 Perhitungan:\n${exp}\n= ${result}`;steps=["Mengubah kata ke operator matematika","Menghitung hasil"]}
+else if(q.includes("luas lingkaran")){const r=n(q);const area=Math.PI*r*r;reply=`🔵 Luas Lingkaran (r=${r})\nLangkah:\nL = π × r²\nL = π × ${r}²\nL = π × ${r*r}\nL = ${area.toFixed(4)}`}
+else if(q.includes("keliling lingkaran")){const r=n(q);const circ=2*Math.PI*r;reply=`🔵 Keliling Lingkaran (r=${r})\nLangkah:\nK = 2 × π × r\nK = 2 × π × ${r}\nK = ${circ.toFixed(4)}`}
+else if(q.includes("luas persegi panjang")||q.includes("luas persegipanjang")){const p=n(q,0),l=n(q,1);reply=`📐 Luas Persegi Panjang\nL = p × l\nL = ${p} × ${l}\nL = ${p*l}`}
+else if(q.includes("keliling persegi panjang")||q.includes("keliling persegipanjang")){const p=n(q,0),l=n(q,1);reply=`📐 Keliling Persegi Panjang\nK = 2×(p+l)\nK = 2×(${p}+${l})\nK = ${2*(p+l)}`}
+else if(q.includes("luas persegi")){const s=n(q);reply=`📦 Luas Persegi (s=${s})\nL = s²\nL = ${s}²\nL = ${s*s}`}
+else if(q.includes("keliling persegi")){const s=n(q);reply=`📦 Keliling Persegi (s=${s})\nK = 4×s\nK = 4×${s}\nK = ${4*s}`}
+else if(q.includes("luas segitiga")){const a=n(q,0),t=n(q,1);reply=`🔺 Luas Segitiga\nL = ½ × alas × tinggi\nL = ½ × ${a} × ${t}\nL = ${(a*t)/2}`}
+else if(q.includes("luas jajar genjang")){const a=n(q,0),t=n(q,1);reply=`▱ Luas Jajar Genjang\nL = alas × tinggi\nL = ${a} × ${t}\nL = ${a*t}`}
+else if(q.includes("luas trapesium")){const a=n(q,0),b=n(q,1),t=n(q,2);reply=`⏢ Luas Trapesium\nL = ½×(a+b)×t\nL = ½×(${a}+${b})×${t}\nL = ${((a+b)*t)/2}`}
+else if(q.includes("luas layang-layang")||q.includes("luas layang")){const d1=n(q,0),d2=n(q,1);reply=`🪁 Luas Layang-layang\nL = ½ × d1 × d2\nL = ½ × ${d1} × ${d2}\nL = ${(d1*d2)/2}`}
+else if(q.includes("luas belah ketupat")){const d1=n(q,0),d2=n(q,1);reply=`◊ Luas Belah Ketupat\nL = ½ × d1 × d2\nL = ½ × ${d1} × ${d2}\nL = ${(d1*d2)/2}`}
+else if(q.includes("volume kubus")){const s=n(q);reply=`🎲 Volume Kubus (s=${s})\nV = s³\nV = ${s}³\nV = ${s**3}`}
+else if(q.includes("volume balok")){const p=n(q,0),l=n(q,1),t=n(q,2);reply=`📦 Volume Balok\nV = p × l × t\nV = ${p} × ${l} × ${t}\nV = ${p*l*t}`}
+else if(q.includes("volume tabung")){const r=n(q,0),t=n(q,1);const v=Math.PI*r*r*t;reply=`🥫 Volume Tabung (r=${r}, t=${t})\nV = π × r² × t\nV = π × ${r}² × ${t}\nV = ${v.toFixed(4)}`}
+else if(q.includes("volume kerucut")){const r=n(q,0),t=n(q,1);const v=(Math.PI*r*r*t)/3;reply=`🔺 Volume Kerucut (r=${r}, t=${t})\nV = ⅓ × π × r² × t\nV = ⅓ × π × ${r}² × ${t}\nV = ${v.toFixed(4)}`}
+else if(q.includes("volume bola")){const r=n(q);const v=(4/3)*Math.PI*Math.pow(r,3);reply=`⚽ Volume Bola (r=${r})\nV = ⁴⁄₃ × π × r³\nV = ⁴⁄₃ × π × ${r}³\nV = ${v.toFixed(4)}`}
+else if(q.includes("luas permukaan kubus")){const s=n(q);reply=`📦 Luas Permukaan Kubus\nL = 6 × s²\nL = 6 × ${s}²\nL = ${6*s*s}`}
+else if(q.includes("luas permukaan balok")){const p=n(q,0),l=n(q,1),t=n(q,2);reply=`📦 Luas Permukaan Balok\nL = 2×(pl+pt+lt)\nL = 2×(${p*l}+${p*t}+${l*t})\nL = ${2*(p*l+p*t+l*t)}`}
+else if(q.includes("pythagoras")||q.includes("pitagoras")){const a=n(q,0),b=n(q,1);const c=Math.sqrt(a*a+b*b);reply=`📐 Teorema Pythagoras (a=${a}, b=${b})\nc² = a² + b²\nc² = ${a}² + ${b}²\nc² = ${a*a} + ${b*b}\nc² = ${a*a+b*b}\nc = √${a*a+b*b}\nc = ${c.toFixed(4)}`}
+else if(q.includes("persamaan kuadrat")||q.includes("rumus abc")){const a=n(q,0),bb=n(q,1),c=n(q,2);if(!a||!bb||isNaN(c)){reply="Masukkan 3 angka: a, b, c. Contoh: 'persamaan kuadrat 1 -5 6'"}else{const disc=bb*bb-4*a*c;reply=`📊 Persamaan Kuadrat: ${a}x² + (${bb})x + (${c}) = 0\nD = b² - 4ac\nD = ${bb}² - 4×${a}×${c}\nD = ${bb*bb} - ${4*a*c}\nD = ${disc}`;if(disc<0){const real=(-bb/(2*a)).toFixed(4),imag=(Math.sqrt(-disc)/(2*a)).toFixed(4);reply+=`\nD < 0 → Akar kompleks:\nx₁ = ${real} + ${imag}i\nx₂ = ${real} - ${imag}i`}else if(disc===0){const x=(-bb/(2*a)).toFixed(4);reply+=`\nD = 0 → Akar kembar:\nx = ${x}`}else{const x1=((-bb+Math.sqrt(disc))/(2*a)).toFixed(4),x2=((-bb-Math.sqrt(disc))/(2*a)).toFixed(4);reply+=`\nD > 0 → 2 akar real:\nx₁ = ${x1}\nx₂ = ${x2}`}}}
+else if(q.includes("turunan")||q.includes("derivatif")){const nums=parseNums(q);if(q.includes("x^")){const a=n(q,0)||1,p=parseInt(q.match(/x\^(\d+)/)?.[1]||2);const na=a*p,np=p-1;reply=`📈 Turunan:\nf(x) = ${a}x^${p}\nf'(x) = ${na}x^${np}`}else if(nums.length>=2){const a=nums[0],b=nums[1];reply=`📈 Turunan:\nf(x) = ${a}x + ${b}\nf'(x) = ${a}`}else{reply=`📈 Turunan dasar:\n• x^n → n·x^(n-1)\n• ax → a\n• konstanta → 0\n\nCoba: 'turunan x^2+3x+5' atau 'turunan 2x+3'`}}
+else if(q.includes("integral")||q.includes("integrasi")){const nums=parseNums(q);if(nums.length>=2){const a=nums[0],b=nums[1],c=nums[2]||0;const limits=q.match(/dari\s+(\d+)\s+sampai\s+(\d+)/);if(limits){const lb=parseFloat(limits[1]),ub=parseFloat(limits[2]);const F=(x)=>(a/2)*x*x+b*x+c*x;const result=F(ub)-F(lb);reply=`∫(${a}x + ${b}) dx dari ${lb} sampai ${ub}\n= [${a/2}x² + ${b}x] dari ${lb} sampai ${ub}\n= (${a/2}×${ub}² + ${b}×${ub}) - (${a/2}×${lb}² + ${b}×${lb})\n= ${F(ub).toFixed(4)} - ${F(lb).toFixed(4)}\n= ${result.toFixed(4)}`}else{reply=`📈 Integral tak tentu:\n∫(${a}x + ${b}) dx\n= ${a/2}x² + ${b}x + C`}}else{reply=`📈 Integral dasar:\n∫x^n dx = x^(n+1)/(n+1) + C\n∫ax dx = ax²/2 + C\n∫k dx = kx + C`}}
+else if(q.includes("deret aritmatika")){const a=n(q,0),d=n(q,1),nn=parseInt(n(q,2)||10);const un=a+(nn-1)*d;const sn=(nn/2)*(2*a+(nn-1)*d);reply=`📊 Deret Aritmatika\na=${a}, b=${d}, n=${nn}\nU_n = a + (n-1)b\nU_${nn} = ${a} + (${nn}-1)×${d} = ${un}\nS_n = n/2 × (2a + (n-1)b)\nS_${nn} = ${sn}`}
+else if(q.includes("deret geometri")){const a=n(q,0),r=n(q,1),nn=parseInt(n(q,2)||10);const un=a*Math.pow(r,nn-1);const sn=a*(1-Math.pow(r,nn))/(1-r);reply=`📊 Deret Geometri\na=${a}, r=${r}, n=${nn}\nU_n = a × r^(n-1)\nU_${nn} = ${a} × ${r}^${nn-1} = ${un.toFixed(3)}\nS_n = a(1-r^n)/(1-r)\nS_${nn} = ${sn.toFixed(3)}`}
+else if(q.includes("matriks")&&(q.includes("determinan")||q.includes("det"))){const nums=parseNums(q);if(nums.length>=4){const a=nums[0],b=nums[1],c=nums[2],d=nums[3];const det=a*d-b*c;reply=`🔢 Determinan Matriks 2×2\n| ${a}  ${b} |\n| ${c}  ${d} |\ndet = (${a}×${d}) - (${b}×${c})\ndet = ${a*d} - ${b*c}\ndet = ${det}`}else{reply=`🔢 Determinan Matriks 2×2:\n| a  b |\n| c  d |\ndet = ad - bc\n\nCoba: 'determinan 1 2 3 4'`}}
+else if(q.includes("matriks")&&q.includes("invers")){const nums=parseNums(q);if(nums.length>=4){const a=nums[0],b=nums[1],c=nums[2],d=nums[3];const det=a*d-b*c;if(det===0){reply=`❌ Matriks tidak punya invers (det=0)`}else{reply=`🔢 Invers Matriks 2×2\n| ${a}  ${b} |\n| ${c}  ${d} |\ndet = ${det}\nA⁻¹ = 1/${det} × | ${d}  ${-b} |\n                 | ${-c}  ${a} |`}}else{reply=`🔢 Invers Matriks 2×2:\nA⁻¹ = 1/det(A) × [d  -b; -c  a]`}}
+else if(q.includes("kombinasi")){const n=parseInt(n(q,0)),r=parseInt(n(q,1));if(n>=r&&n>=0&&r>=0){const res=fact(n)/(fact(r)*fact(n-r));reply=`🔀 Kombinasi C(${n},${r})\nC(n,r) = n! / (r!(n-r)!)\nC(${n},${r}) = ${fact(n)} / (${fact(r)} × ${fact(n-r)})\nC(${n},${r}) = ${res}`}else{reply="Syarat: n ≥ r ≥ 0"}}
+else if(q.includes("permutasi")){const n=parseInt(n(q,0)),r=parseInt(n(q,1));if(n>=r&&n>=0&&r>=0){const res=fact(n)/fact(n-r);reply=`🔀 Permutasi P(${n},${r})\nP(n,r) = n! / (n-r)!\nP(${n},${r}) = ${fact(n)} / ${fact(n-r)}\nP(${n},${r}) = ${res}`}else{reply="Syarat: n ≥ r ≥ 0"}}
+else if(q.includes("probabil")||q.includes("peluang")){const nA=n(q,0),nS=n(q,1);if(nS>0){const p=nA/nS;reply=`🎲 Probabilitas\nP(A) = n(A) / n(S)\nP(A) = ${nA} / ${nS}\nP(A) = ${p.toFixed(4)} = ${(p*100).toFixed(2)}%`}else{reply=`🎲 Rumus Probabilitas:\nP(A) = n(A) / n(S)`}}
+else if(q.includes("vektor")&&(q.includes("panjang")||q.includes("magnitudo")||q.includes("modulus"))){const x=n(q,0),y=n(q,1);const len=Math.sqrt(x*x+y*y);reply=`➡️ Panjang Vektor (${x}, ${y})\n|v| = √(x² + y²)\n|v| = √(${x}² + ${y}²)\n|v| = √(${x*x+y*y})\n|v| = ${len.toFixed(4)}`}
+else if(q.includes("mean")||q.includes("rata-rata")){const arr=parseNums(q);if(arr.length){const mean=arr.reduce((a,b)=>a+b,0)/arr.length;reply=`📊 Mean = ${mean.toFixed(3)}\n\nRumus:\nMean = jumlah data / banyak data\nMean = ${arr.join("+")} / ${arr.length}\nMean = ${arr.reduce((a,b)=>a+b,0)} / ${arr.length}\nMean = ${mean.toFixed(3)}`}else{reply="Masukkan angka, contoh: 'mean 1 2 3 4 5'"}}
+else if(q.includes("median")){const arr=parseNums(q).sort((a,b)=>a-b);if(arr.length){const mid=Math.floor(arr.length/2);const m=arr.length%2?arr[mid]:(arr[mid-1]+arr[mid])/2;reply=`📊 Median = ${m}\nData terurut: ${arr.join(", ")}\nBanyak data: ${arr.length}\nMedian = ${m}`}else{reply="Masukkan angka"}}
+else if(q.includes("modus")){const arr=parseNums(q);if(arr.length){const freq={};let maxf=0,modes=[];arr.forEach(x=>{freq[x]=(freq[x]||0)+1;if(freq[x]>maxf)maxf=freq[x]});for(const k in freq)if(freq[k]===maxf&&maxf>1)modes.push(k);reply=modes.length?`📊 Modus = ${modes.join(", ")}`:`📊 Tidak ada modus (semua frekuensi sama)`}else{reply="Masukkan angka"}}
+else if(q.includes("fpb")||q.includes("gcd")||q.includes("faktor persekutuan")){const a=Math.abs(n(q,0)),b=Math.abs(n(q,1));const g=gcd(a,b);reply=`🔢 FPB(${a},${b})\n\nFaktor ${a}: ${factors(a).join(", ")}\nFaktor ${b}: ${factors(b).join(", ")}\nFPB = ${g}`}
+else if(q.includes("kpk")||q.includes("kelipatan")){const a=Math.abs(n(q,0)),b=Math.abs(n(q,1));const g=gcd(a,b);const l=(a*b)/g;reply=`🔢 KPK(${a},${b})\n\nFPB(${a},${b}) = ${g}\nKPK = (${a}×${b}) / ${g}\nKPK = ${l}`}
+else if(q.includes("persen")||q.includes("persentase")){const a=n(q,0),b=n(q,1);if(b){reply=`📊 Persentase\n${a} dari ${b}\n= (${a}/${b}) × 100%\n= ${((a/b)*100).toFixed(2)}%`}else{reply=`📊 Rumus Persen:\nP = (bagian/semua) × 100%`}}
+else if(q.includes("rasio")||q.includes("perbandingan")){const a=n(q,0),b=n(q,1);const g=gcd(a,b);reply=`📐 Rasio ${a}:${b}\n= ${a/g}:${b/g}`}
+else if(q.includes("skala")){const jp=n(q,0),js=n(q,1);if(js&&jp){reply=`📐 Skala\nSkala = Jarak Peta : Jarak Sebenarnya\nSkala = ${jp} : ${js}\nSkala = 1 : ${(js/jp).toFixed(0)}`}else{reply=`📐 Rumus Skala:\nSkala = Jarak Peta / Jarak Sebenarnya`}}
+else if(q.includes("kecepatan")&&nums(q).length>=2){const s=n(q,0),t=n(q,1);reply=`🚀 Kecepatan\nv = s / t\nv = ${s} / ${t}\nv = ${(s/t).toFixed(3)} unit/waktu`}
+else if(q.includes("jarak")&&nums(q).length>=2){const v=n(q,0),t=n(q,1);reply=`🚀 Jarak\ns = v × t\ns = ${v} × ${t}\ns = ${v*t} unit`}
+else if(q.includes("waktu")&&nums(q).length>=2){const s=n(q,0),v=n(q,1);reply=`🚀 Waktu\nt = s / v\nt = ${s} / ${v}\nt = ${(s/v).toFixed(3)} unit`}
+else if(q.includes("bunga")&&(q.includes("tunggal")||q.includes("sederhana"))){const P=n(q,0),r=n(q,1),t=n(q,2);const I=P*r*t/100;reply=`💰 Bunga Tunggal\nP = ${P}, r = ${r}%, t = ${t}\nI = P × r × t / 100\nI = ${P} × ${r} × ${t} / 100\nI = ${I}\nTotal = ${P+I}`}
+else if(q.includes("bunga")&&q.includes("majemuk")){const P=n(q,0),r=n(q,1),t=n(q,2),nPer=parseInt(n(q,3)||1);const A=P*Math.pow(1+r/(100*nPer),nPer*t);reply=`💰 Bunga Majemuk\nP=${P}, r=${r}%, t=${t}, n=${nPer}/tahun\nA = P(1+r/n)^(nt)\nA = ${A.toFixed(2)}`}
+else if(q.includes("akar")||q.includes("sqrt")){const x=n(q);reply=`📐 √${x}\n= ${Math.sqrt(x).toFixed(6)}`}
+else if(q.includes("pangkat")||q.includes("^")){const base=n(q,0),exp=n(q,1);reply=`📐 ${base}^${exp}\n= ${Math.pow(base,exp).toFixed(6)}`}
+else if(q.includes("logaritma")||q.includes("log10")){const x=n(q);reply=`📐 log(${x})\n= ${Math.log10(x).toFixed(6)}`}
+else if(q.includes("log")&&!q.includes("logaritma")){const x=n(q);reply=`📐 log(${x}) = ${Math.log10(x).toFixed(6)}\n📐 ln(${x}) = ${Math.log(x).toFixed(6)}`}
+else if(q.includes("ln")||q.includes("natural")){const x=n(q);reply=`📐 ln(${x})\n= ${Math.log(x).toFixed(6)}`}
+else if(q.includes("faktorial")){const x=parseInt(n(q));reply=`🔢 ${x}!\n= ${fact(x)}`}
+else if(q.includes("prima")){const x=parseInt(n(q));reply=`🔢 ${x} ${isPrime(x)?"adalah bilangan prima ✅":"bukan bilangan prima ❌"}`}
+else if(q.includes("sin")){const x=n(q);reply=`📐 sin(${x}°)\n= ${Math.sin(x*Math.PI/180).toFixed(6)}`}
+else if(q.includes("cos")){const x=n(q);reply=`📐 cos(${x}°)\n= ${Math.cos(x*Math.PI/180).toFixed(6)}`}
+else if(q.includes("tan")){const x=n(q);reply=`📐 tan(${x}°)\n= ${Math.tan(x*Math.PI/180).toFixed(6)}`}
+else{reply=`🤔 Saya belum memahami "${text}" dengan sempurna.\n\nCoba format ini:\n• "luas lingkaran 7"\n• "turunan x^2+3x"\n• "persamaan kuadrat 1 -5 6"\n• "kombinasi 5 2"\n• "integral 2x+3 dari 0 sampai 5"`}
+}catch(e){reply=`⚠️ Terjadi kesalahan. Coba periksa penulisan angkanya.\nError: ${e.message}`}
+setTimeout(()=>typeReply(reply),300);
+}
+function factors(x){const f=[];for(let i=1;i<=x;i++)if(x%i===0)f.push(i);return f}
+/* ====== END ====== */
+</script>
+</body>
+</html>
+
